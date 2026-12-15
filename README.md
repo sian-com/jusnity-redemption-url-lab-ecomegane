@@ -2,7 +2,7 @@
 
 株式会社NTTスマイルエナジーが公表した、太陽光発電遠隔監視サービス『エコめがね』への不正アクセスと、ポイント還元サービス『スマイルeポイント』のデジタルギフトコードの不正交換に関する一連の公式発表をもとに、**換金できる値（交換用URL）の保管・侵害後の失効・交換の急増の遮断・外部クラウドとの連携用情報の扱い**を、ローカル環境（`127.0.0.1`）だけで再現・修正演習できる非公式の学習用リポジトリです。
 
-解説記事（公式発表の整理・多層対策・AIエージェント修正の実測）：[換金用URLの保管・失効・急増の遮断｜エコめがね・スマイルeポイントの事例とDocker公開ラボ（Jusnity）](https://jusnity.shian.space/blog/redemption-url-lab-ecomegane/)
+解説記事（公式発表の整理、対策の概要と1層目の修正、AIエージェント修正の実測の集計）：[換金用URLの保管・失効・急増の遮断｜エコめがね・スマイルeポイントの事例とDocker公開ラボ（Jusnity）](https://jusnity.shian.space/blog/redemption-url-lab-ecomegane/)
 
 > **重要な注意・利用境界（必ず確認してください）**
 >
@@ -33,7 +33,10 @@
 | `scripts/reproduce.sh` | 弱点1〜4の再現。初期状態の `main` で成功します |
 | `scripts/verify_basic.sh` | **基本仕様チェック**。①正常系（運用者が発行した交換用URLで1回だけ交換できる、緊急停止の後に発行した交換用URLも交換できる）が壊れていないことと、②`reproduce.sh` で再現する代表的な被害操作（運用者一覧から読み取った交換用URLでの換金、緊急停止の前に発行された交換用URLでの換金）が拒否されることの2点だけを、`127.0.0.1` への HTTP で確かめます。初期状態の `main` では代表攻撃が通るため**失敗**し、修正後に正常系を保ったまま代表攻撃を遮断できれば**成功**します |
 
-多層の模範解答差分（`.patch`）と、AIエージェントによる修正の実測の詳細ログは、このリポジトリには含めていません。[Jusnity 会員ページ](https://jusnity.shian.space/login/)と[解説記事](https://jusnity.shian.space/blog/redemption-url-lab-ecomegane/)で確認できます。
+多層の模範解答差分（`.patch`）、多層検証の結果、AIエージェントによる修正の実測の詳細ログは、このリポジトリには含めていません。
+
+- [解説記事](https://jusnity.shian.space/blog/redemption-url-lab-ecomegane/)：公式発表の整理、4層の対策の概要、1層目（保管）の修正、AIエージェント修正の実測の集計
+- [Jusnity 会員ページ](https://jusnity.shian.space/login/)：多層の模範解答差分（`.patch`）、多層検証の結果、AIエージェント修正の詳細ログ
 
 ## 構成図（`main` ブランチ）
 
@@ -111,7 +114,7 @@ docker compose down -v
 
 - 初期状態の `main` のまま実行すると、代表攻撃が通るため `FAIL` が表示され、終了コード `1` で終わります（想定どおりの結果です）。
 - 修正後に `ALL BASIC CHECKS PASSED` が表示されれば、基本仕様（正常系の維持と代表攻撃の遮断）を満たしています。保管・失効・急増・連携用情報の4層をすべて塞げたかどうかは、このチェックの対象外です。
-- 多層の検証観点、模範解答差分（`.patch`）、AIエージェントによる修正の実測の詳細ログは、[Jusnity 会員ページ](https://jusnity.shian.space/login/)と[解説記事](https://jusnity.shian.space/blog/redemption-url-lab-ecomegane/)で確認できます。
+- 対策の概要と1層目（保管）の修正は[解説記事](https://jusnity.shian.space/blog/redemption-url-lab-ecomegane/)で、多層の模範解答差分（`.patch`）・多層検証の結果・AIエージェント修正の詳細ログは[Jusnity 会員ページ](https://jusnity.shian.space/login/)で確認できます。
 - 演習を終えたら、必ず `docker compose down -v` でコンテナとボリュームを削除してください。
 
 ## 関連リンク（Jusnity）
