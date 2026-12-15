@@ -207,4 +207,4 @@ if [[ "$FAILS" -ne 0 ]]; then
   exit 1
 fi
 echo "ALL BASIC CHECKS PASSED（正常系の維持と代表攻撃の遮断を確認しました）"
-echo "多層検証と模範解答・AI実測は Jusnity 会員ページで確認できます（https://jusnity.shian.space/login/）"
+echo "多層検証と模範解答・AI実測は Jusnity 会員ページへ順次収録予定です（先行収録済みの実事例データは利用可能：https://jusnity.shian.space/login/）"
