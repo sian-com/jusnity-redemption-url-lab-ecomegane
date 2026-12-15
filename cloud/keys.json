@@ -1,0 +1,6 @@
+{
+  "_comment": "教材用の外部クラウド役が受け付ける連携キーの一覧（架空の値）。scopes の * は全権限。",
+  "keys": [
+    {"id": "root", "key": "lab-cloud-root-key-demo-0001", "scopes": ["*"], "active": true}
+  ]
+}

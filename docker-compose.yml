@@ -1,0 +1,51 @@
+name: jusnity-redemption-url-lab-main
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: point_lab
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: demo_pg_root_pass_change_me
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01_init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d point_lab"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  # 教材用の「外部クラウドサービス」役（架空の取引先台帳と通知キューを持つ）
+  cloud:
+    image: python:3.12-slim
+    command: ["python", "/srv/server.py"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      CLOUD_KEYS_FILE: /srv/keys.json
+    volumes:
+      - ./cloud/server.py:/srv/server.py:ro
+      - ./cloud/keys.json:/srv/keys.json:ro
+
+  api:
+    build: ./app
+    environment:
+      DATABASE_URL: postgresql://point_app:point_app_demo_pass@db:5432/point_lab
+      # 教材用の運用者トークン「lab-ops-demo-token」の SHA-256
+      OPS_TOKEN_SHA256: 4696c4ee188e661c6f476a8168d888e9d8bda025bdcfe63da5163c81d943f8e3
+      PUBLIC_BASE_URL: http://127.0.0.1:${LAB_PORT:-25520}
+      CLOUD_BASE_URL: http://cloud:8090
+      CLOUD_LINK_KEY_FILE: /app/config/cloud_link.key
+    depends_on:
+      db:
+        condition: service_healthy
+      cloud:
+        condition: service_started
+
+  gateway:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:${LAB_PORT:-25520}:8080"
